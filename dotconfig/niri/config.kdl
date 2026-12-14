@@ -103,12 +103,13 @@ workspace "󰉋"
 
 // Autostart applications
 spawn-at-startup "noctalia"
+spawn-at-startup "quickshell"
+spawn-at-startup "sh" "-c" "sleep 1 && noctalia msg bar-hide"
 spawn-at-startup "xwayland-satellite"
 spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
 spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
 spawn-at-startup "spotify-tray-launcher"
 spawn-at-startup "libinput-gestures"
-spawn-at-startup "waycorner"
 
 binds {
     Mod+Return { spawn "kitty"; }
@@ -229,7 +230,6 @@ layer-rule {
 layer-rule {
     match namespace="^noctalia-attached-panel$"
     match namespace="^noctalia-floating-panel$"
-    match namespace="^noctalia-bar-.*$"
     match namespace="^noctalia-notification$"
     match namespace="^noctalia-osd$"
     background-effect {
@@ -237,52 +237,23 @@ layer-rule {
     }
 }
 
-// Glassy Effect for Kitty & Scratchpads
-window-rule {
-    match app-id=r#"^(kitty|quake|scratch-.*|project-switcher)$"#
-    opacity 0.8
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
-}
-
-// Inactive window transparency & blur
+// Inactive window (solid, blur disabled)
 window-rule {
     match is-focused=false
-    opacity 0.8
-    draw-border-with-background false
+    opacity 1.0
+    draw-border-with-background true
     background-effect {
-        blur true
+        blur false
     }
 }
 
-// Glassy Effect for GTK Apps (Nautilus, etc)
+// Kitty transparent via kitty.conf (without Niri blur or double opacity)
 window-rule {
-    match app-id="org.gnome.Nautilus"
-    match app-id="org.gnome.Loupe"
-    match app-id="org.gnome.eog"
-    match app-id="org.gnome.TextEditor"
-    match app-id="org.gnome.Calculator"
-    match app-id="org.omarchy.Omcalc"
-    match app-id="Spotify"
-    match app-id="code"
-    match app-id="xdg-desktop-portal-gnome"
-    match app-id="dev.noctalia.Noctalia"
-    opacity 0.85
+    match app-id="kitty"
+    opacity 1.0
     draw-border-with-background false
     background-effect {
-        blur true
-    }
-}
-
-// Glassy Effect for Noctalia Settings (Focused)
-window-rule {
-    match app-id="dev.noctalia.Noctalia"
-    opacity 0.85
-    draw-border-with-background false
-    background-effect {
-        blur true
+        blur false
     }
 }
 
@@ -307,11 +278,6 @@ window-rule {
     default-floating-position x=128 y=32 relative-to="top-left"
     default-column-width { proportion 0.8; }
     default-window-height { proportion 0.4; }
-    opacity 0.8
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
 }
 
 // Global Project Switcher
@@ -320,11 +286,6 @@ window-rule {
     open-floating true
     default-column-width { proportion 0.65; }
     default-window-height { proportion 0.60; }
-    opacity 0.85
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
 }
 
 // Scratchpad Lazygit
@@ -333,11 +294,6 @@ window-rule {
     open-floating true
     default-column-width { proportion 0.85; }
     default-window-height { proportion 0.85; }
-    opacity 0.90
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
 }
 
 // Scratchpad Quick Notes
@@ -346,11 +302,6 @@ window-rule {
     open-floating true
     default-column-width { proportion 0.65; }
     default-window-height { proportion 0.75; }
-    opacity 0.90
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
 }
 
 // Scratchpad Calculator
@@ -359,11 +310,6 @@ window-rule {
     open-floating true
     default-column-width { proportion 0.35; }
     default-window-height { proportion 0.45; }
-    opacity 0.90
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
 }
 
 // Scratchpad Study Notes (Neovim)
@@ -372,11 +318,6 @@ window-rule {
     open-floating true
     default-column-width { proportion 0.65; }
     default-window-height { proportion 0.75; }
-    opacity 0.90
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
 }
 
 
