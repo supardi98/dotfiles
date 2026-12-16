@@ -116,7 +116,8 @@ binds {
     Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Grave { spawn "~/.config/niri/scripts/scratchpad.sh" "quake"; }
     Mod+G { spawn "~/.config/niri/scripts/scratchpad.sh" "lazygit"; }
-    Mod+N { spawn "~/.config/niri/scripts/scratchpad.sh" "notes"; }
+    Mod+N { spawn "/home/supardi/.local/bin/garuda-notch" "--toggle"; }
+    Mod+Ctrl+N { spawn "~/.config/niri/scripts/scratchpad.sh" "notes"; }
     Mod+Shift+N { spawn "~/.config/niri/scripts/scratchpad.sh" "nvim"; }
     Mod+Shift+C { spawn "~/.config/niri/scripts/scratchpad.sh" "calc"; }
     Mod+Q { close-window; }
