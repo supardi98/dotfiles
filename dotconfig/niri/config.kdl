@@ -103,7 +103,7 @@ workspace "󰉋"
 
 // Autostart applications
 spawn-at-startup "noctalia"
-spawn-at-startup "quickshell"
+spawn-at-startup "/home/supardi/.local/bin/garuda-notch"
 spawn-at-startup "sh" "-c" "sleep 1 && noctalia msg bar-hide"
 spawn-at-startup "xwayland-satellite"
 spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
