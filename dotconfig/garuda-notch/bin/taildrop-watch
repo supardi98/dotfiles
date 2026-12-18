@@ -2,7 +2,8 @@
 set -u
 
 DEST="${TAILDROP_DIR:-$HOME/Downloads}"
-mkdir -p "$DEST"
+STAGE="$HOME/.cache/taildrop-staging"
+mkdir -p "$DEST" "$STAGE"
 NOTCH="$(command -v garuda-notch || echo "$HOME/.local/bin/garuda-notch")"
 
 is_image() {
@@ -12,25 +13,42 @@ is_image() {
     esac
 }
 
+unique_dest() {
+    local base="$1"
+    local target="$DEST/$base"
+    if [ ! -e "$target" ]; then
+        printf '%s' "$target"
+        return
+    fi
+    local stem="${base%.*}"
+    local ext=""
+    if [[ "$base" == *.* ]]; then
+        ext=".${base##*.}"
+    fi
+    local n=1
+    while [ -e "$DEST/${stem} ($n)${ext}" ]; do
+        n=$((n + 1))
+    done
+    printf '%s' "$DEST/${stem} ($n)${ext}"
+}
+
 while true; do
     if ! command -v tailscale >/dev/null 2>&1; then
         sleep 10
         continue
     fi
 
-    out="$(tailscale file get --wait --verbose --conflict=rename "$DEST" 2>&1)"
-    rc=$?
-    if [ "$rc" -ne 0 ]; then
+    if ! tailscale file get --wait --conflict=rename "$STAGE" >/dev/null 2>&1; then
         sleep 3
         continue
     fi
 
-    files="$(printf '%s\n' "$out" | sed -nE 's/.* to (.*)$/\1/p')"
     first_path=""
     count=0
     text_sent=0
-    while IFS= read -r fpath; do
-        [ -n "$fpath" ] && [ -f "$fpath" ] || continue
+    shopt -s nullglob
+    for fpath in "$STAGE"/*; do
+        [ -f "$fpath" ] || continue
         bname="$(basename "$fpath")"
         if [[ "$bname" == shelf-text-*.txt ]]; then
             txt="$(cat "$fpath")"
@@ -48,30 +66,30 @@ while true; do
             continue
         fi
 
-        [ -z "$first_path" ] && first_path="$fpath"
+        target="$(unique_dest "$bname")"
+        mv "$fpath" "$target"
+        [ -z "$first_path" ] && first_path="$target"
         count=$((count + 1))
         if [ -x "$NOTCH" ]; then
-            "$NOTCH" --add-shelf "$fpath" >/dev/null 2>&1 || true
+            "$NOTCH" --add-shelf "$target" >/dev/null 2>&1 || true
         fi
-    done <<< "$files"
+    done
+    shopt -u nullglob
 
     if [ "$count" -eq 0 ] && [ "$text_sent" -eq 1 ]; then
         continue
     fi
+    [ "$count" -eq 0 ] && continue
 
-    if [ -z "$first_path" ]; then
-        label="File baru masuk ke Downloads"
+    first_name="$(basename "$first_path")"
+    if [ "$count" -gt 1 ]; then
+        label="$first_name (+$((count - 1)) lagi)"
     else
-        first_name="$(basename "$first_path")"
-        if [ "$count" -gt 1 ]; then
-            label="$first_name (+$((count - 1)) lagi)"
-        else
-            label="$first_name"
-        fi
+        label="$first_name"
     fi
 
     if [ -x "$NOTCH" ]; then
-        if [ -n "$first_path" ] && is_image "$first_path"; then
+        if is_image "$first_path"; then
             "$NOTCH" --osd "Taildrop: $label" --icon shot --color "#a6e3a1" --duration 4000 --image "$first_path" >/dev/null 2>&1 || true
         else
             "$NOTCH" --osd "Taildrop: $label" --icon check --color "#a6e3a1" --duration 3500 >/dev/null 2>&1 || true
@@ -79,7 +97,7 @@ while true; do
     fi
 
     if command -v notify-send >/dev/null 2>&1; then
-        if [ -n "$first_path" ] && is_image "$first_path"; then
+        if is_image "$first_path"; then
             notify-send -i "$first_path" -a "Taildrop" "Gambar diterima di Downloads" "$label" >/dev/null 2>&1 || true
         else
             notify-send -a "Taildrop" "File diterima di Downloads" "$label" >/dev/null 2>&1 || true
