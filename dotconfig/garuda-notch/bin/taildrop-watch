@@ -28,14 +28,36 @@ while true; do
     files="$(printf '%s\n' "$out" | sed -nE 's/.* to (.*)$/\1/p')"
     first_path=""
     count=0
+    text_sent=0
     while IFS= read -r fpath; do
         [ -n "$fpath" ] && [ -f "$fpath" ] || continue
+        bname="$(basename "$fpath")"
+        if [[ "$bname" == shelf-text-*.txt ]]; then
+            txt="$(cat "$fpath")"
+            rm -f "$fpath"
+            if [ -n "${txt// /}" ] && [ -x "$NOTCH" ]; then
+                "$NOTCH" --add-shelf-text "$txt" >/dev/null 2>&1 || true
+                preview="${txt//$'\n'/ }"
+                preview="${preview:0:40}"
+                "$NOTCH" --osd "Taildrop Teks: $preview" --icon clip --color "#a6e3a1" --duration 3500 >/dev/null 2>&1 || true
+                if command -v notify-send >/dev/null 2>&1; then
+                    notify-send -a "Taildrop" "Teks diterima di Shelf" "${txt:0:120}" >/dev/null 2>&1 || true
+                fi
+                text_sent=1
+            fi
+            continue
+        fi
+
         [ -z "$first_path" ] && first_path="$fpath"
         count=$((count + 1))
         if [ -x "$NOTCH" ]; then
             "$NOTCH" --add-shelf "$fpath" >/dev/null 2>&1 || true
         fi
     done <<< "$files"
+
+    if [ "$count" -eq 0 ] && [ "$text_sent" -eq 1 ]; then
+        continue
+    fi
 
     if [ -z "$first_path" ]; then
         label="File baru masuk ke Downloads"
