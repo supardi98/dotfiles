@@ -5,6 +5,13 @@ DEST="${TAILDROP_DIR:-$HOME/Downloads}"
 mkdir -p "$DEST"
 NOTCH="$(command -v garuda-notch || echo "$HOME/.local/bin/garuda-notch")"
 
+is_image() {
+    case "${1,,}" in
+        *.png|*.jpg|*.jpeg|*.webp|*.gif|*.avif|*.bmp|*.svg) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 while true; do
     if ! command -v tailscale >/dev/null 2>&1; then
         sleep 10
@@ -19,22 +26,41 @@ while true; do
     fi
 
     files="$(printf '%s\n' "$out" | sed -nE 's/.* to (.*)$/\1/p')"
-    if [ -z "$files" ]; then
+    first_path=""
+    count=0
+    while IFS= read -r fpath; do
+        [ -n "$fpath" ] && [ -f "$fpath" ] || continue
+        [ -z "$first_path" ] && first_path="$fpath"
+        count=$((count + 1))
+        if [ -x "$NOTCH" ]; then
+            "$NOTCH" --add-shelf "$fpath" >/dev/null 2>&1 || true
+        fi
+    done <<< "$files"
+
+    if [ -z "$first_path" ]; then
         label="File baru masuk ke Downloads"
     else
-        count="$(printf '%s\n' "$files" | wc -l)"
-        first="$(basename "$(printf '%s\n' "$files" | head -n1)")"
+        first_name="$(basename "$first_path")"
         if [ "$count" -gt 1 ]; then
-            label="$first (+$((count - 1)) lagi)"
+            label="$first_name (+$((count - 1)) lagi)"
         else
-            label="$first"
+            label="$first_name"
         fi
     fi
 
     if [ -x "$NOTCH" ]; then
-        "$NOTCH" --osd "Taildrop: $label" --icon check --color "#a6e3a1" --duration 3500 >/dev/null 2>&1 || true
+        if [ -n "$first_path" ] && is_image "$first_path"; then
+            "$NOTCH" --osd "Taildrop: $label" --icon shot --color "#a6e3a1" --duration 4000 --image "$first_path" >/dev/null 2>&1 || true
+        else
+            "$NOTCH" --osd "Taildrop: $label" --icon check --color "#a6e3a1" --duration 3500 >/dev/null 2>&1 || true
+        fi
     fi
+
     if command -v notify-send >/dev/null 2>&1; then
-        notify-send -a "Taildrop" "File diterima di Downloads" "$label" >/dev/null 2>&1 || true
+        if [ -n "$first_path" ] && is_image "$first_path"; then
+            notify-send -i "$first_path" -a "Taildrop" "Gambar diterima di Downloads" "$label" >/dev/null 2>&1 || true
+        else
+            notify-send -a "Taildrop" "File diterima di Downloads" "$label" >/dev/null 2>&1 || true
+        fi
     fi
 done
