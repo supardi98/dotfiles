@@ -76,6 +76,18 @@ systemctl --user enable --now libinput-gestures.service 2>/dev/null || true
 
 
 
+# 3.1 GarudaNotch Plugins & CLI wrapper
+if [ -d "$DOTFILES_DIR/dotconfig/garuda-notch/plugins" ]; then
+    mkdir -p "$CONFIG_DIR/garuda-notch/plugins"
+    for pdir in "$DOTFILES_DIR/dotconfig/garuda-notch/plugins"/*; do
+        [ -d "$pdir" ] && link_config "$pdir" "$CONFIG_DIR/garuda-notch/plugins/$(basename "$pdir")"
+    done
+fi
+if [ -f "$DOTFILES_DIR/dotconfig/garuda-notch/bin/nsend" ]; then
+    mkdir -p "$HOME/.local/bin"
+    link_config "$DOTFILES_DIR/dotconfig/garuda-notch/bin/nsend" "$HOME/.local/bin/nsend"
+fi
+
 # 4. Appearance
 link_config "$DOTFILES_DIR/dotconfig/gtk-3.0" "$CONFIG_DIR/gtk-3.0"
 link_config "$DOTFILES_DIR/dotconfig/gtk-4.0" "$CONFIG_DIR/gtk-4.0"

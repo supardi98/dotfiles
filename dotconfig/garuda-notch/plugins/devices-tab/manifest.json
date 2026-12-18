@@ -1,0 +1,11 @@
+{
+  "id": "devices-tab",
+  "name": "Devices Tab",
+  "tab_label": "Devices",
+  "tab_side": "right",
+  "icon": "wifi",
+  "type": "tab",
+  "exec": "python3 ./plugin.py",
+  "description": "Dedicated Devices tab (Tailscale + SSH hosts)",
+  "enabled": true
+}

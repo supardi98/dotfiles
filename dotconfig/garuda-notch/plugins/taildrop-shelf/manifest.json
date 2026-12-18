@@ -1,0 +1,10 @@
+{
+  "id": "taildrop-shelf",
+  "name": "Taildrop File Transfer",
+  "type": "shelf",
+  "exec": "python3 ./plugin.py",
+  "icon": "wifi",
+  "dynamic_menu": true,
+  "description": "Right-click a file in Drop Shelf to send it to any online Tailscale device",
+  "enabled": true
+}

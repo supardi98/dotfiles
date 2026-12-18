@@ -1,0 +1,11 @@
+{
+  "description": "Tailscale status pill & device IP/SSH launcher (prefix: ts )",
+  "enabled": true,
+  "exec": "python3 ./plugin.py",
+  "id": "tailscale-mesh",
+  "interval_ms": 8000,
+  "name": "Tailscale Mesh",
+  "on_click": "python3 ./plugin.py --click",
+  "prefix": "ts ",
+  "type": "both"
+}

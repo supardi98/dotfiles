@@ -1,0 +1,10 @@
+{
+  "id": "kdeconnect-devices",
+  "name": "KDE Connect Devices",
+  "type": "both",
+  "exec": "python3 ./plugin.py",
+  "interval_ms": 20000,
+  "prefix": "dev ",
+  "description": "Low battery pill & send clipboard / ring devices (prefix: dev )",
+  "enabled": true
+}

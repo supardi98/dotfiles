@@ -1,0 +1,9 @@
+{
+  "id": "ssh-hosts",
+  "name": "SSH Quick-Connect",
+  "type": "launcher",
+  "exec": "python3 ./plugin.py",
+  "prefix": "ssh ",
+  "description": "Connect to hosts from ~/.ssh/config (prefix: ssh )",
+  "enabled": true
+}
