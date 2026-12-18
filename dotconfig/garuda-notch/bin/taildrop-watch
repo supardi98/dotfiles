@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -u
+
+DEST="${TAILDROP_DIR:-$HOME/Downloads}"
+mkdir -p "$DEST"
+NOTCH="$(command -v garuda-notch || echo "$HOME/.local/bin/garuda-notch")"
+
+while true; do
+    if ! command -v tailscale >/dev/null 2>&1; then
+        sleep 10
+        continue
+    fi
+
+    out="$(tailscale file get --wait --verbose --conflict=rename "$DEST" 2>&1)"
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+        sleep 3
+        continue
+    fi
+
+    files="$(printf '%s\n' "$out" | sed -nE 's/.* to (.*)$/\1/p')"
+    if [ -z "$files" ]; then
+        label="File baru masuk ke Downloads"
+    else
+        count="$(printf '%s\n' "$files" | wc -l)"
+        first="$(basename "$(printf '%s\n' "$files" | head -n1)")"
+        if [ "$count" -gt 1 ]; then
+            label="$first (+$((count - 1)) lagi)"
+        else
+            label="$first"
+        fi
+    fi
+
+    if [ -x "$NOTCH" ]; then
+        "$NOTCH" --osd "Taildrop: $label" --icon check --color "#a6e3a1" --duration 3500 >/dev/null 2>&1 || true
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Taildrop" "File diterima di Downloads" "$label" >/dev/null 2>&1 || true
+    fi
+done

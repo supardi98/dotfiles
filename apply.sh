@@ -71,8 +71,10 @@ link_config "$DOTFILES_DIR/dotconfig/libinput-gestures" "$CONFIG_DIR/libinput-ge
 link_config "$DOTFILES_DIR/dotconfig/qalculate" "$CONFIG_DIR/qalculate"
 mkdir -p "$CONFIG_DIR/systemd/user"
 link_config "$DOTFILES_DIR/dotconfig/systemd/user/libinput-gestures.service" "$CONFIG_DIR/systemd/user/libinput-gestures.service"
+link_config "$DOTFILES_DIR/dotconfig/systemd/user/taildrop-watch.service" "$CONFIG_DIR/systemd/user/taildrop-watch.service"
 systemctl --user daemon-reload 2>/dev/null || true
 systemctl --user enable --now libinput-gestures.service 2>/dev/null || true
+systemctl --user enable --now taildrop-watch.service 2>/dev/null || true
 
 
 
@@ -86,6 +88,10 @@ fi
 if [ -f "$DOTFILES_DIR/dotconfig/garuda-notch/bin/nsend" ]; then
     mkdir -p "$HOME/.local/bin"
     link_config "$DOTFILES_DIR/dotconfig/garuda-notch/bin/nsend" "$HOME/.local/bin/nsend"
+fi
+if [ -f "$DOTFILES_DIR/dotconfig/garuda-notch/bin/taildrop-watch" ]; then
+    mkdir -p "$HOME/.local/bin"
+    link_config "$DOTFILES_DIR/dotconfig/garuda-notch/bin/taildrop-watch" "$HOME/.local/bin/taildrop-watch"
 fi
 
 # 4. Appearance
